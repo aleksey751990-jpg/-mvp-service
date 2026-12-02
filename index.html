@@ -1,1 +1,173 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>АвтоПомощь 24/7 — MVP-сервис вызова мастера</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; display: flex; justify-content: center; min-height: 100vh; padding: 16px; }
+    .app { width: 100%; max-width: 420px; background: #1e293b; border-radius: 20px; padding: 20px; border: 1px solid #334155; display: flex; flex-direction: column; justify-content: space-between; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .brand { font-weight: 800; font-size: 17px; color: #38bdf8; }
+    .step-badge { background: #0f172a; color: #94a3b8; font-size: 12px; padding: 5px 10px; border-radius: 12px; }
+    h2 { font-size: 20px; margin-bottom: 6px; }
+    .hint { font-size: 13px; color: #94a3b8; margin-bottom: 16px; }
+    .option { background: #0f172a; border: 2px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .option.active { border-color: #38bdf8; background: #162a45; }
+    .opt-title { font-weight: 600; font-size: 15px; }
+    .opt-price { font-weight: 700; color: #38bdf8; font-size: 15px; }
+    .summary { background: #0f172a; border-radius: 14px; padding: 14px; margin-top: 12px; border: 1px solid #334155; }
+    .sum-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; color: #cbd5e1; }
+    .sum-total { display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; color: #38bdf8; margin-top: 8px; padding-top: 8px; border-top: 1px solid #334155; }
+    input { width: 100%; background: #0f172a; border: 1px solid #475569; color: #fff; padding: 12px; border-radius: 12px; font-size: 15px; margin-bottom: 10px; }
+    .btn { width: 100%; background: #38bdf8; color: #0f172a; border: none; padding: 14px; border-radius: 14px; font-size: 16px; font-weight: 800; cursor: pointer; margin-top: 10px; }
+    .btn-back { background: transparent; color: #94a3b8; border: 1px solid #334155; margin-top: 8px; font-weight: 600; font-size: 14px; padding: 10px; }
+    .hidden { display: none; }
+    .success { text-align: center; padding: 20px 10px; }
+    .check { font-size: 48px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div>
+      <div class="top">
+        <div class="brand">🚗 АВТОПОМОЩЬ 24/7</div>
+        <div class="step-badge" id="stepLabel">Шаг 1 из 3</div>
+      </div>
+
+      <!-- Экран 1 -->
+      <div id="screen1">
+        <h2>Что случилось с авто?</h2>
+        <p class="hint">Выберите услугу — сервис сразу рассчитает цену и время выезда</p>
+
+        <div class="option active" onclick="pickService(this, 'Выездной шиномонтаж', 2500)">
+          <div>
+            <div class="opt-title">Выездной шиномонтаж</div>
+            <div style="font-size:12px; color:#94a3b8;">Замена колеса или ремонт прокола</div>
+          </div>
+          <div class="opt-price">2 500 ₽</div>
+        </div>
+
+        <div class="option" onclick="pickService(this, 'Запуск двигателя (прикурить)', 1800)">
+          <div>
+            <div class="opt-title">Запуск двигателя 12V/24V</div>
+            <div style="font-size:12px; color:#94a3b8;">Приезд мастера за 20 минут</div>
+          </div>
+          <div class="opt-price">1 800 ₽</div>
+        </div>
+
+        <div class="option" onclick="pickService(this, 'Подбор и доставка запчасти', 1500)">
+          <div>
+            <div class="opt-title">Подбор и доставка детали</div>
+            <div style="font-size:12px; color:#94a3b8;">Найдём по VIN и привезём на место</div>
+          </div>
+          <div class="opt-price">1 500 ₽</div>
+        </div>
+
+        <button class="btn" onclick="goStep(2)">Далее → Уточнить детали</button>
+      </div>
+
+      <!-- Экран 2 -->
+      <div id="screen2" class="hidden">
+        <h2>Уточните срочность</h2>
+        <p class="hint">Итоговая стоимость фиксируется до выезда бригады</p>
+
+        <div class="option active" onclick="pickSpeed(this, 'Стандарт (в течение 40 мин)', 0)">
+          <div class="opt-title">Стандарт (до 40 минут)</div>
+          <div class="opt-price">+ 0 ₽</div>
+        </div>
+
+        <div class="option" onclick="pickSpeed(this, 'Срочный выезд (15 минут)', 700)">
+          <div class="opt-title">Срочный выезд (15 минут)</div>
+          <div class="opt-price">+ 700 ₽</div>
+        </div>
+
+        <div class="summary">
+          <div class="sum-row"><span>Услуга:</span><span id="sumService">Выездной шиномонтаж</span></div>
+          <div class="sum-row"><span>Подача:</span><span id="sumSpeed">Стандарт (до 40 минут)</span></div>
+          <div class="sum-total"><span>Итого:</span><span id="sumTotal">2 500 ₽</span></div>
+        </div>
+
+        <button class="btn" onclick="goStep(3)">Перейти к заказу →</button>
+        <button class="btn btn-back" onclick="goStep(1)">← Назад к выбору услуги</button>
+      </div>
+
+      <!-- Экран 3 -->
+      <div id="screen3" class="hidden">
+        <h2>Куда отправить мастера?</h2>
+        <p class="hint">Оставьте телефон — бригада выедет сразу после звонка</p>
+
+        <input type="text" id="addrInp" placeholder="Район или адрес (напр. Митино, Пятницкое ш.)">
+        <input type="tel" id="phoneInp" placeholder="Ваш номер телефона (+7...)">
+
+        <div class="summary" style="margin-bottom:10px;">
+          <div class="sum-total" style="margin-top:0; padding-top:0; border:none;">
+            <span>К оплате на месте:</span>
+            <span id="finalTotal">2 500 ₽</span>
+          </div>
+        </div>
+
+        <button class="btn" onclick="submitOrder()">Вызвать мастера сейчас</button>
+        <button class="btn btn-back" onclick="goStep(2)">← Изменить параметры</button>
+      </div>
+
+      <!-- Экран 4 (Готово) -->
+      <div id="screen4" class="hidden success">
+        <div class="check">✅</div>
+        <h2>Заявка №<span id="orderNum">482</span> принята!</h2>
+        <p class="hint" style="margin-top:8px;">Мастер уже получил ваш адрес и перезвонит в течение 2 минут для подтверждения.</p>
+        <button class="btn" style="margin-top:20px;" onclick="goStep(1)">Создать новый расчёт</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let serviceName = 'Выездной шиномонтаж';
+    let servicePrice = 2500;
+    let speedName = 'Стандарт (до 40 минут)';
+    let speedPrice = 0;
+
+    function pickService(el, name, price) {
+      document.querySelectorAll('#screen1 .option').forEach(o => o.classList.remove('active'));
+      el.classList.add('active');
+      serviceName = name;
+      servicePrice = price;
+      updateSummary();
+    }
+
+    function pickSpeed(el, name, price) {
+      document.querySelectorAll('#screen2 .option').forEach(o => o.classList.remove('active'));
+      el.classList.add('active');
+      speedName = name;
+      speedPrice = price;
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const total = servicePrice + speedPrice;
+      document.getElementById('sumService').textContent = serviceName;
+      document.getElementById('sumSpeed').textContent = speedName;
+      document.getElementById('sumTotal').textContent = total.toLocaleString('ru-RU') + ' ₽';
+      document.getElementById('finalTotal').textContent = total.toLocaleString('ru-RU') + ' ₽';
+    }
+
+    function goStep(step) {
+      [1, 2, 3, 4].forEach(s => document.getElementById('screen' + s).classList.add('hidden'));
+      document.getElementById('screen' + step).classList.remove('hidden');
+      document.getElementById('stepLabel').textContent = step < 4 ? `Шаг ${step} из 3` : 'Заказ оформлен';
+    }
+
+    function submitOrder() {
+      const phone = document.getElementById('phoneInp').value.trim();
+      if (phone.length < 5) {
+        alert('Пожалуйста, введите номер телефона');
+        return;
+      }
+      document.getElementById('orderNum').textContent = Math.floor(100 + Math.random() * 900);
+      goStep(4);
+    }
+  </script>
+</body>
+</html>
